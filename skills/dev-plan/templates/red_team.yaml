@@ -1,0 +1,25 @@
+# The top-level keys are the gate plan_lint reads. Keep them at column 0, one value each.
+status: pending            # pending | reconciled | needs_user_input | blocked | skipped
+verdict: pending           # pass_with_changes | needs_user_input | blocked
+open_criticals: 0          # count left open AFTER reconciliation; must be 0 for status: reconciled
+reviewed: <YYYY-MM-DD>
+reviewer: <role-or-model/effort>   # e.g. strong/medium
+skip_reason: ""            # required when status: skipped
+approved_by: ""            # required when status: skipped: the owner who agreed, and where (e.g. "owner, in chat 2026-01-10")
+
+red_team_review:
+  critical: []             # must fix before execution; each item {id, finding, why_it_matters, suggested_fix, affected_phases}
+  material: []             # should fix in the plan
+  minor: []
+  factual_errors: []       # claims in the plan that the code or docs contradict
+  test_strategy:
+    missing_unit: []
+    missing_regression: []
+    weak_or_orphan: []
+    fixture_gaps: []
+
+# Every critical's id must appear in exactly one list below. Entries are `{id: ..., ...}`.
+reconciliation:
+  accepted: []             # {id, change: what changed and in which file}
+  dismissed_by_author: []  # {id, reason}; a critical also needs `ruling:` from an independent decision agent
+  escalated: []            # {id, question: the open question it became}; an escalated critical is still open

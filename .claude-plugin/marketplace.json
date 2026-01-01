@@ -1,0 +1,6 @@
+{
+  "name": "plan-to-prod",
+  "owner": { "name": "Stak Technologies, Inc." },
+  "metadata": { "description": "One plugin: a plan-to-release workflow for coding agents (prior art, tested plans, independent review, release gate)." },
+  "plugins": [{ "name": "plan-to-prod", "source": "./" }]
+}

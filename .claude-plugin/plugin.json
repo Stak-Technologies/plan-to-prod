@@ -1,0 +1,7 @@
+{
+  "name": "plan-to-prod",
+  "version": "0.1.0",
+  "description": "A plan-to-release workflow for coding agents: look for existing code first, write a tested plan, have an independent agent attack it, build in short stages with a separate builder, tester and reviewer, then run a release gate before production.",
+  "author": { "name": "Stak Technologies, Inc." },
+  "license": "MIT"
+}

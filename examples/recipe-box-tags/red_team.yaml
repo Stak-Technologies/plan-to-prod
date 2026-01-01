@@ -1,0 +1,49 @@
+# Example review record for the recipe-box-tags plan. The findings are illustrative.
+status: reconciled
+verdict: pass_with_changes
+open_criticals: 0
+reviewed: 2026-01-11
+reviewer: strong/medium
+
+red_team_review:
+  critical:
+    - id: C-1
+      finding: "The first draft saved tags by rewriting recipes.json with sorted keys, and no test covered loading or saving an existing file."
+      why_it_matters: "Users' existing recipe files could be silently reordered or lose fields on first save."
+      suggested_fix: "Add a regression test that loads, lists and saves a golden pre-change file and compares the output byte for byte."
+      affected_phases: [P1]
+      test_id: RT-01
+  material:
+    - id: M-1
+      finding: "No case for tags that differ only in letter case."
+      why_it_matters: "'Soup' and 'soup' would become two tags and split the list."
+      suggested_fix: "Normalize tags to lower case and add a UT-01 case."
+      affected_phases: [P1]
+      test_id: UT-01
+  minor:
+    - id: m-1
+      finding: "Verify steps did not say which data file to use."
+      why_it_matters: "A reader could run them against their real recipes."
+      suggested_fix: "Start Verify from a copy of the golden fixture."
+      affected_phases: [P1]
+  factual_errors: []
+  test_strategy:
+    missing_unit:
+      - id: TS-1
+        finding: "has_tag had no case for a recipe with no tags key."
+        why_it_matters: "Older recipes would raise an error when filtered."
+        suggested_fix: "Add the case to UT-02."
+        affected_phases: [P1]
+        test_id: UT-02
+    missing_regression: []
+    weak_or_orphan: []
+    fixture_gaps: []
+
+reconciliation:
+  accepted:
+    - {id: C-1, change: "PLAN.md: added RT-01 with golden fixtures; writes keep key order"}
+    - {id: M-1, change: "PLAN.md: UT-01 mixed-case case; tags stored lower case"}
+    - {id: m-1, change: "PLAN.md: Verify step 1 uses a copy of the fixture"}
+    - {id: TS-1, change: "PLAN.md: UT-02 no-tags-key case"}
+  dismissed_by_author: []
+  escalated: []
