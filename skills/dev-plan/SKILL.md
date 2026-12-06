@@ -38,7 +38,7 @@ The whole flow, for orientation:
 
 Plans live in `$PLANS_DIR/<kebab-slug>/`. If `PLANS_DIR` is not set, use `~/plans`. Keep plans
 outside the code repository unless your team wants them reviewed there; either works with the
-checker. Never put loose files at the plans root. Claude Code asks before writing outside the folder it was started in, so either add the plans folder as an allowed directory (`/add-dir`, or `permissions.additionalDirectories` in your settings) or set `PLANS_DIR` to a folder inside your repo; otherwise an autonomous run stops at the first permission prompt.
+checker. Never put loose files at the plans root. Claude Code asks before writing outside the folder it was started in, so either add the plans folder as an allowed directory (`/add-dir`, or `permissions.additionalDirectories` in your settings) or set `PLANS_DIR` to a folder inside your repo; otherwise an autonomous run stops at the first permission prompt. If a write to the plans folder is refused, tell the owner which of those two fixes to use before going on, rather than quietly writing the plan somewhere else.
 
 Run the checker from this skill's folder:
 

@@ -42,6 +42,9 @@ Its brief includes the plan folder, the repo and branch, the Charter, the merge 
 > outside. Check every claim it makes about the code against the code itself. Spend the most
 > effort on the test strategy.
 
+Also tell it to return its findings as the `red_team_review:` block described under
+"Reviewer output" below, so they can be copied into `red_team.yaml` without reformatting.
+
 ### What the reviewer hunts for
 
 **The plan itself:** unstated assumptions, missing dependencies, wrong order of phases, scope that

@@ -46,7 +46,7 @@ The branch names come from this file, so look for it first in the checked-out co
 - **No config found:** stop. The verdict is **NO-GO-incomplete**, reason "no gate config". Still
   write the short report (Step 10) telling the owner to copy the template into the repo and fill it in.
 - **A required field is empty** (`integration_branch`, `production_branch`, `build`, `unit`): same
-  verdict, naming the field.
+  verdict, naming the field. `none:` is not accepted for `build` or `unit`; they count as empty.
 - **Stage fields** (`install`, `typecheck`, `lint`, `integration`, `e2e`, the four production config
   lines, the staging lines) each hold one of three things:
   - a value: the stage runs;
@@ -76,7 +76,9 @@ The branch names come from this file, so look for it first in the checked-out co
    (`git log --no-merges <pinned>..<production-ref>`). The owner back-merges and runs the gate again.
 5. Note the version number, and list open pull requests that look meant for this release but are
    not merged (`host_cli` may be used to read them, never to change anything). If there is no
-   version file, record "none found"; that is not a gap. If you cannot list pull requests, ask the
+   version file, record "none found"; that is not a gap. In a local-only repo (no remote and no
+   `host_cli`) there are no pull requests to list: record "not applicable: local-only"; that is not a
+   gap. Otherwise, if you cannot list pull requests, ask the
    owner to confirm that nothing meant for this release is unmerged; without that answer the check
    did not run.
 6. List every point that needs a person (a missing environment or credential, a

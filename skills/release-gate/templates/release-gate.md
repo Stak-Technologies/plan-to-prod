@@ -24,7 +24,9 @@ repo with no remote; the gate then uses the local branches.
 
 ## Commands (`build` and `unit` are required)
 
-Each command runs from the repo root and must exit non-zero on failure.
+Each command runs from the repo root and must exit non-zero on failure. `build` cannot be `none:`:
+if your project has no build step, use a cheap check that the code loads (for Python,
+`python3 -m compileall -q <package>`).
 
 - install:
 - build:
