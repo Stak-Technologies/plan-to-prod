@@ -27,6 +27,10 @@ branch for the owner to merge; they are never part of what a GO covers.
   on the gate branch.
 - Never squash or rebase the promotion. Ask for a merge commit, so the commit you checked is the
   commit that lands.
+- Never finish feature work. The gate verifies; it does not build. If a feature in the change map
+  comes from a plan that still has phases not done, it is a **decision** for the owner (hold the
+  release, or pull or switch off the feature), and the plan finishes in its own run. Bugs in code
+  that is already in the pinned commit are still fixed (Step 8), but a fix never adds a capability.
 
 ## Severity
 
@@ -128,6 +132,21 @@ exit code, pass or fail. **A running process is not proof of progress.** Call a 
 only when two independent signals agree (log growing, new output files, CPU time rising, a test
 counter advancing). No marker and no progress by the deadline means "stalled", not "running".
 
+Heavy test runs (full suites, builds, anything that starts its own local services) never wait
+in a single queue:
+
+- Run each one through `scripts/test_lane.py run <name> -- <command>`. It keeps 2 to 4 lanes
+  (about a third of the cores; `TEST_LANES` overrides) and logs each run's wait and run time.
+  Give every lane its own ports and local services, so lanes never share state.
+- At each stage boundary, and whenever a heavy run has waited ten minutes, run
+  `scripts/test_lane.py status`. `BOTTLENECK` (exit 1) means a run is waiting while the machine
+  has room: add lanes or drop the repeated run. A waiting run is never reported as running.
+- Every heavy run sets a per-test timeout in your test runner that reports where a stuck test
+  was. A run that uses CPU while its log stands still for ten minutes is looping, not slow.
+- The wide suite runs **once**, on the pinned commit (and once on the gate branch head if it has
+  commits). Agents that write tests or fixes run only targeted tests: the files they changed, the
+  tests that cover those lines, and whatever was red. Every agent brief says so.
+
 A failure counts as **already failing before this release** only when both hold: it is on the
 config's known-failures list, **and** it also fails when you run it on the production commit.
 Record both runs. Every other failure, including a test that fails once and passes on a rerun
@@ -152,11 +171,15 @@ Anything you could not reach (an environment, a credential) makes the verdict **
 
 ## Step 7: independent review
 
-Start a **fresh agent** that wrote and fixed nothing in this gate, on a strong model at medium
-effort or more (high when the change map has a high-risk group), effort set explicitly. Give it
-the diff from production to the pinned commit, the change map and the config inventory. Not your
-conclusions. It rates each finding **critical**, **material** or **minor**, with file and line.
-If no fresh agent can be started, the review did not run: NO-GO-incomplete.
+Start a **fresh agent** that wrote and fixed nothing in this gate, on the strongest model you
+have, at medium effort or more (high when the change map has a high-risk group), effort set
+explicitly. Give it the diff from production to the pinned commit, the change map and the config
+inventory. Not your conclusions. It rates each finding **critical**, **material** or **minor**,
+with file and line. If no fresh agent can be started, the review did not run: NO-GO-incomplete.
+
+This is the gate's one full review: one per pinned commit, covering everything merged since the
+last release together. No per-change or per-fix reviews on the strongest model; after fixes, the
+reviewer reads only the gate branch's diff (Step 8).
 
 ## Step 8: fix loop
 
@@ -240,6 +263,7 @@ Owner's next step:
   release-gate/<hash> -> <integration>, merge it, then run the gate again.
   Local-only: on <integration>, `git merge release-gate/<hash>`, then run the gate again.
 Follow-ups after release: ...
+Run cost: tokens by role and by model, agents over the context line, role/model mismatches (with reasons)
 ```
 
 Put the verdict first. Name every stage that was skipped, degraded, not applicable or
@@ -253,5 +277,55 @@ finish or when you need the owner. If absent, just report in the session.
 ## Working in short stages
 
 Each step above can be one fresh agent with one deliverable. It writes a short handoff file
-(state, evidence paths, next step) and exits; the next stage starts from that file. Mechanical
-work (test runs, builds) runs as scripts, not as agents watching them.
+(state, what changed, evidence paths, next step) and exits; the next stage starts from that file.
+Mechanical work (test runs, builds) runs as scripts, not as agents watching them.
+
+**Short agents.** Brief each agent with paths, never pasted file contents. An agent hands off at
+about **120k tokens of context** and never goes past **150k**. New work is a new agent started from
+the last handoff; a message to a finished agent is for a one-line question only. A fresh agent
+already carries its system prompt, tool and skill listings before it reads its brief; measure that
+starting size in your own setup and keep one deliverable per agent so the work fits under the line. The
+coordinator (the main session) keeps the same lines itself and hands over through a handoff file
+too. Name every agent `<piece>-<role>[N]-<model>` (role: scout, build, fix, test, review, ruling)
+so the cost report can sort it.
+
+**Enforcing the lines (optional, Claude Code).** `scripts/context_cap.py` reads each subagent's own
+transcript. Past the first line it tells the agent to finish its step, write the handoff and stop;
+past the second it denies every tool except Write, Edit, a single plain `git` command,
+SendMessage and the hand-back tool. Reading is denied too, so an agent that still needs to read
+something must hand off and let a fresh agent continue. Register the hook once, in your user or
+project Claude Code settings, for both `PreToolUse` and `PostToolUse` with matcher `"*"` and the
+command `sh <path to this skill>/scripts/context_cap_hook.sh`. It does nothing (and starts no
+Python) until a session is armed:
+
+- at preflight: `python3 <path to this skill>/scripts/context_cap.py arm` (`--warn` and `--stop`
+  change the lines). It caps subagents of this session only, never its main thread;
+- a separate CLI process that should be capped too is started with `GATE_CONTEXT_CAP=1`;
+- at every stage boundary: `scripts/run_cost.py --running` (exit 1 lists unfinished agents over
+  the line; each hands off and a fresh agent continues);
+- at close-out: `scripts/context_cap.py disarm`, then `scripts/run_cost.py` for the report's run
+  cost line. Name every role/model mismatch and every agent over the line, with the reason.
+
+Without the hook, keep the same lines by hand and still run `scripts/run_cost.py` at close-out.
+
+**Model per role.** Set model and effort on every agent you start; never rely on inheritance.
+
+| Role | Model / effort |
+|---|---|
+| Tester, or anything that mainly runs commands and reads results | `standard` (sonnet) / medium; `cheap` (haiku) for purely mechanical steps |
+| Scout, prior-art search, coverage map | `standard` / medium |
+| Builder, fixer, test author, change map, config inventory | `strong` (opus) / medium |
+| Root cause of a high-impact bug (data loss, wrong totals, security) | `strong` / high |
+| The one review of the pinned commit (Step 7), and the follow-up pass on the gate branch | strongest you have / high |
+| A ruling on a high-impact fix, or on an open decision | strongest you have / high |
+| Coordinator | `strong` / medium (`standard` for a small release) |
+
+Per piece of work: a builder and an independent tester (fix, test again; after three fix rounds
+the coordinator decides). No per-piece review on the strongest model.
+
+**Spend.** If the config sets spend limits, check usage at every stage boundary and give each step
+a share. A step past its share starts no new agents except to finish a fix already in flight, and
+the report says so.
+
+*Why: every turn re-reads the agent's whole context, so cost grows with messages times context
+size.*

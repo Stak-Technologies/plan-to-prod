@@ -85,6 +85,12 @@ it writes and bugs it fixes go on a local gate branch; while that branch has any
 verdict is not GO (NO-GO if it found a bug, otherwise NO-GO-incomplete). You push the gate branch,
 merge it into your integration branch, and run the gate again. On GO, check the integration branch has not moved past the pinned commit, then open the pull request.
 
+The gate keeps its own cost down: short agents that hand off before their context grows large, a
+model sized to each role, one review of the whole release, heavy tests spread over a few parallel
+lanes, and a token report at the end. Its helper scripts (in `skills/release-gate/scripts/`, Unix
+only) include an optional Claude Code hook that enforces the hand-off line; the skill says how to
+register it.
+
 If you only want planning and review, use steps 1 to 3 and leave the gate alone.
 
 ### If you would rather name the skill
