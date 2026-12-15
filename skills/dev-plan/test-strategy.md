@@ -60,7 +60,7 @@ load. Leave a type out only with a one-line reason.
 
 ## Money verification: credit
 
-The `PV-` step comes from Lauren Tan's pstack for Cursor (<https://github.com/cursor/plugins>).
+The `PV-` step is adapted from the property-verification ideas in Lauren Tan's pstack for Cursor (<https://github.com/cursor/plugins>).
 
 ## When a test fails
 
