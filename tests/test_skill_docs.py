@@ -36,20 +36,25 @@ def edit(path, old, new):
 
 class DevPlanNamesTheNewSteps(unittest.TestCase):
     def test_skill_offers_grill_me_before_the_owner_questions(self):
-        self.assertIn("/grill-me", read(DEV_PLAN / "SKILL.md"))
+        text = read(DEV_PLAN / "SKILL.md")
+        self.assertIn("`/grill-me`", text)
+        self.assertIn("`/plan-to-prod:grill-me`", text)
 
     def test_skill_lists_the_pv_prefix(self):
-        self.assertIn("PV-", read(DEV_PLAN / "SKILL.md"))
+        self.assertRegex(read(DEV_PLAN / "SKILL.md"), r"VS-, PV-\)")
 
     def test_test_strategy_describes_money_verification(self):
         text = read(DEV_PLAN / "test-strategy.md")
-        self.assertIn("PV-", text)
+        self.assertIn("**Money verification (PV-).**", text)
         for phrase in ("riskiest invariant", "property-based", "rerunnable"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text.lower())
 
     def test_red_team_flags_a_money_plan_without_a_pv_row(self):
-        self.assertIn("PV-", read(SKILLS / "plan-red-team" / "SKILL.md"))
+        self.assertIn("**Money plan with no `PV-` row:**", read(SKILLS / "plan-red-team" / "SKILL.md"))
+
+    def test_plan_template_has_a_slot_for_money_verification(self):
+        self.assertIn("money verification (PV-", read(DEV_PLAN / "templates" / "02-test-strategy.md"))
 
 
 class PlanLintKnowsPv(unittest.TestCase):
@@ -67,7 +72,12 @@ class PlanLintKnowsPv(unittest.TestCase):
         self.assertEqual(plan_lint.TEST_ID_DEF_RE.findall("| PV-01 | totals add up |"), ["PV-01"])
 
     def test_defined_and_cited_pv_id_passes(self):
-        edit(self.plan_dir / "02-test-strategy.md", "| RT-01 |", "| PV-01 | | | | | P1 |\n| RT-01 |")
+        edit(
+            self.plan_dir / "02-test-strategy.md",
+            "## Other test types",
+            "## Money verification\n| Id | Invariant | Property test | Rerunnable check | Test file | Phase |\n"
+            "| --- | --- | --- | --- | --- | --- |\n| PV-01 | | | | | P1 |\n\n## Other test types",
+        )
         edit(self.plan_dir / "03-p1.md", "UT-01, RT-01", "UT-01, RT-01, PV-01")
         self.assertEqual(self.codes(), set())
 
@@ -91,15 +101,17 @@ class GrillMeSkill(unittest.TestCase):
         self.assertIs(front.get("disable-model-invocation"), True)
 
     def test_license_and_pinned_source_follow_the_front_matter(self):
-        after = "\n".join(self.lines[self.closing_line() + 1:self.closing_line() + 6])
+        after = "\n".join(self.lines[self.closing_line() + 1:self.closing_line() + 16])
         self.assertIn("MIT License", after)
         self.assertRegex(after, r"Source: https://github\.com/\S+/blob/8497ce4\S*/")
 
 
 class Release(unittest.TestCase):
-    def test_plugin_version_is_0_2_0(self):
+    def test_plugin_version_is_semver_and_past_0_1_0(self):
         plugin = json.loads(read(REPO / ".claude-plugin" / "plugin.json"))
-        self.assertEqual(plugin["version"], "0.2.0")
+        parts = tuple(int(x) for x in plugin["version"].split("."))
+        self.assertEqual(len(parts), 3)
+        self.assertGreaterEqual(parts, (0, 2, 0))
 
     def test_readme_mentions_both_steps(self):
         readme = read(REPO / "README.md")
@@ -113,7 +125,8 @@ class Release(unittest.TestCase):
 
     def test_readme_skill_count_matches_shipped_skills(self):
         count = sum(1 for d in SKILLS.iterdir() if (d / "SKILL.md").is_file())
-        words = {3: "three", 4: "four", 5: "five", 6: "six"}
+        words = {3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+        self.assertIn(count, words, "extend the count words")
         self.assertIn(f"bundles {words[count]} skills", read(REPO / "README.md"))
 
 

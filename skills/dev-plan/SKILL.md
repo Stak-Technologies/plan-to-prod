@@ -69,7 +69,7 @@ checker with `.venv/bin/python` instead of `python3`.
    block. If the owner answered, change it to `intake: asked`. If they said "use defaults", already
    said, or did not answer, leave it and keep the template defaults (`stop-at-each-phase`,
    `feature-only`); never pick `autonomous` for an owner who was not asked. Before these questions
-   the owner can type `/grill-me` to be interviewed about the idea first (optional, off by default;
+   the owner can type `/grill-me` (or `/plan-to-prod:grill-me`) to be interviewed about the idea first (optional, off by default;
    agents cannot invoke it).
 4. Code changes go on one branch per repo made for this plan, cut from the integration branch (for example
    `plan/<kebab-slug>`), never directly on your main branch. The plan folder itself needs no branch

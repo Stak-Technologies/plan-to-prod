@@ -52,7 +52,7 @@ In Claude Code, inside your repo, say what you want:
 `dev-plan` sends the `prior-art` agent to look for existing code first, so you do not run it
 yourself. It then asks how far it may merge and whether to stop after each phase, and writes the
 plan folder. You can still ask for the scout on its own ("is there already code that does this?").
-To be interviewed about the idea first, type `/grill-me` before you ask for the plan.
+To be interviewed about the idea first, type `/grill-me` (or `/plan-to-prod:grill-me`) before you ask for the plan.
 A plan that touches money gets a `PV-` test: its riskiest invariant, checked by a property-based test
 that stays in your repo.
 
