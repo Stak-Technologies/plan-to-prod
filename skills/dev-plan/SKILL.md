@@ -68,7 +68,9 @@ checker with `.venv/bin/python` instead of `python3`.
    templates carry the line `intake: defaults-taken` under `## Execution`, just above the yaml
    block. If the owner answered, change it to `intake: asked`. If they said "use defaults", already
    said, or did not answer, leave it and keep the template defaults (`stop-at-each-phase`,
-   `feature-only`); never pick `autonomous` for an owner who was not asked.
+   `feature-only`); never pick `autonomous` for an owner who was not asked. Before these questions
+   the owner can type `/grill-me` (or `/plan-to-prod:grill-me`) to be interviewed about the idea first (optional, off by default;
+   agents cannot invoke it).
 4. Code changes go on one branch per repo made for this plan, cut from the integration branch (for example
    `plan/<kebab-slug>`), never directly on your main branch. The plan folder itself needs no branch
    when it lives outside the code repo.
@@ -94,7 +96,7 @@ Move a plan up a tier (lite → standard → full) as soon as a trigger applies.
 | `prior-art.md` | What already exists to reuse or generalize. Written first |
 | `00-context.md` | Front matter (`plan`, `schema: 1`, `tier`, `status`, `repos`, `created`), **Charter**, merge policy, **Execution block**, open questions. At most about 150 lines: logs go in `sessions/` |
 | `01-inventory.md` | Files touched, dependencies, inputs and outputs per phase |
-| `02-test-strategy.md` | Tests with ids (UT-, RT-, IT-, CT-, E2E-, VS-), per-phase exit criteria. A plan with no code: one line, `N/A — no code: <why>` |
+| `02-test-strategy.md` | Tests with ids (UT-, RT-, IT-, CT-, E2E-, VS-, PV-), per-phase exit criteria. A plan with no code: one line, `N/A — no code: <why>` |
 | `03-*.md` onward | One spec per phase (§5) |
 | last numbered file | Documentation spec, e.g. `05-documentation.md`. May conclude "none needed" with a reason |
 | `red_team.yaml` | The review record. Its top-level `status:` line is the gate |

@@ -21,6 +21,16 @@ a saved file format, a sort order, a computed count):
 - the guard: a golden file, a fixture path, or an explicit assertion
 - exact test file path, and the phase that writes it
 
+**Money verification (PV-).** Required when the plan touches money (amounts, totals, splits, taxes,
+balances). For each:
+- id (e.g. PV-01), and the riskiest invariant named in one sentence (e.g. the split parts always
+  sum to the original total, to the cent)
+- a property-based test that checks the invariant over generated inputs (many random amounts,
+  counts and rounding cases), not a handful of hand-picked examples
+- a rerunnable check left in the repo: exact test file path in the tree your CI runs, so the
+  invariant is re-checked on every later change
+- the phase that writes it
+
 **Other test types.** Integration (IT-), contract (CT-), end-to-end (E2E-), visual (VS-),
 load. Leave a type out only with a one-line reason.
 
@@ -47,6 +57,10 @@ load. Leave a type out only with a one-line reason.
   compare new output against it exactly.
 - **Assert the contract, not "it ran".** A test that only checks nothing was thrown would stay green
   if the behaviour were wrong.
+
+## Money verification: credit
+
+The `PV-` step is adapted from the property-verification ideas in Lauren Tan's pstack for Cursor (<https://github.com/cursor/plugins>).
 
 ## When a test fails
 

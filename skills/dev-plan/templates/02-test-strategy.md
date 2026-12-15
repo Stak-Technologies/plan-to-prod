@@ -16,7 +16,7 @@ Rules for each section: the dev-plan skill's `test-strategy.md`.
 | RT-01 | | | | | P1 |
 
 ## Other test types
-<Integration (IT-), contract (CT-), end-to-end (E2E-), visual (VS-), load. Omit a type only with a one-line reason.>
+<Integration (IT-), contract (CT-), end-to-end (E2E-), visual (VS-), load, and money verification (PV-, required when the plan touches money: riskiest invariant, property-based test, rerunnable check). Omit a type only with a one-line reason.>
 
 ## Per-phase exit criteria
 | Phase | Ids that must be green before the phase merges |
