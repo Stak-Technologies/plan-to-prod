@@ -85,6 +85,8 @@ in the inventory, challenge:
 - **Exit gates that would not notice:** a phase whose exit ids would stay green if its behaviour
   were wrong.
 - **Fixtures not specified:** a regression row with no fixture path or golden file.
+- **Money plan with no `PV-` row:** a plan that touches money names no property-based check of its
+  riskiest invariant, or leaves no rerunnable check in the repo.
 - **Tests in the wrong place:** tests that your CI will never run.
 - **Deferred testing:** "add tests later", or no test-first note.
 

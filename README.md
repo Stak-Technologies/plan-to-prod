@@ -18,11 +18,12 @@ mistakes get caught before they reach your users.
 
 ## What you get
 
-One plugin that bundles three skills and one agent. Install it once and you have all four.
+One plugin that bundles four skills and one agent. Install it once and you have all five.
 
 | Piece | Kind | When you use it | What it does |
 | --- | --- | --- | --- |
 | `dev-plan` | skill | You start here, once per feature or non-trivial fix (a one-line fix with no design choice just gets a test) | Writes a plan folder sized to the risk (lite, standard or full), with a test strategy and a model role for each job, and checks it with `plan_lint.py` |
+| `grill-me` | skill | Optional, before `dev-plan` asks its questions; only you can start it, by typing `/grill-me` | Interviews you in rounds about the idea, with a recommended answer for each question, until nothing is left assumed |
 | `prior-art` | agent | `dev-plan` calls it for you, before scoping and again before each phase is built | A read-only scout that searches your code, other branches, worktrees, plan folders and tests for something that already solves the problem, and returns a verdict with `file:line` citations |
 | `plan-red-team` | skill | After a plan is drafted, before any code | Has a fresh agent attack the plan, then reconciles every finding. A plan with an open critical finding cannot pass the gate |
 | `release-gate` | skill | When you are ready to ship, usually after several plans | Checks one pinned commit of your integration branch before production and returns GO, NO-GO or NO-GO-incomplete, with a ready-to-paste pull request description. It never merges, pushes or opens a pull request |
@@ -51,6 +52,9 @@ In Claude Code, inside your repo, say what you want:
 `dev-plan` sends the `prior-art` agent to look for existing code first, so you do not run it
 yourself. It then asks how far it may merge and whether to stop after each phase, and writes the
 plan folder. You can still ask for the scout on its own ("is there already code that does this?").
+To be interviewed about the idea first, type `/grill-me` before you ask for the plan.
+A plan that touches money gets a `PV-` test: its riskiest invariant, checked by a property-based test
+that stays in your repo.
 
 ### 2. Red-team it
 
@@ -96,7 +100,7 @@ If you only want planning and review, use steps 1 to 3 and leave the gate alone.
 ### If you would rather name the skill
 
 Plain requests are enough, but you can call a skill directly (building is part of `dev-plan`): `/plan-to-prod:dev-plan`,
-`/plan-to-prod:plan-red-team`, `/plan-to-prod:release-gate`. In the skills, "the owner" means the
+`/plan-to-prod:plan-red-team`, `/plan-to-prod:release-gate`, `/plan-to-prod:grill-me`. In the skills, "the owner" means the
 person or team accountable for the change.
 
 ## Make it fit your setup

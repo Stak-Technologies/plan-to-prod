@@ -33,7 +33,7 @@ STATUSES = ("draft", "reconciled", "executing", "merged", "closed", "shelved")
 REVIEWED = ("reconciled", "executing", "merged", "closed")
 MERGE_DEPTHS = ("feature-only", "to-plan-branch", "to-integration", "to-production")
 ROLE_RE = re.compile(r"^([A-Za-z0-9._-]+)/([a-z]+)$")
-TEST_ID = r"(?:UT|RT|IT|CT|E2E|VS)-\d+[a-z]?"
+TEST_ID = r"(?:UT|RT|IT|CT|E2E|VS|PV)-\d+[a-z]?"
 TEST_ID_RE = re.compile(rf"\b{TEST_ID}\b")
 # An id is DEFINED where it leads a table row, list item or heading, not where a table merely cites it.
 TEST_ID_DEF_RE = re.compile(rf"^\s*(?:\|\s*|[-*#]+\s+)?[*`]*({TEST_ID})\b", re.MULTILINE)
